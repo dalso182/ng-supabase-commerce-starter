@@ -183,7 +183,8 @@ is mostly replacing token values; verify everything at **`/library`**. See the `
 
 Static build uploaded via SFTP to Apache shared hosting. Copy `.env.local.example` →
 `.env.local`, fill in host/user/remote-dir (+ password or SSH key), then `npm run deploy:dev` /
-`deploy:prod`. A `.htaccess` SPA fallback is generated automatically. The PHP media endpoints go
+`deploy:prod`. Apache config (SPA fallback + caching + security headers) is the committed
+`public/.htaccess`, bundled into every build automatically. The PHP media endpoints go
 to the host's media folder separately via `npm run endpoints:upload:dev|prod`; on localhost,
 `proxy.conf.mjs` forwards `/media` to your host (set `MEDIA_PROXY_TARGET`). See the `deploy` skill.
 

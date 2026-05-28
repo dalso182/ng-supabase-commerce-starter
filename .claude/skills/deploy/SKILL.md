@@ -20,10 +20,23 @@ are static files; client routes fall back to the CSR shell via `.htaccess`.
 - `--env=prod|dev` selects creds (unprefixed vs `DEV_`-prefixed in `.env.local`) AND the
   Angular build configuration. One `.env.local` holds both targets.
 - Uploads `dist/rivendel/browser/` via SFTP (`ssh2-sftp-client`).
-- Writes `.htaccess` into the upload root: unmatched URLs rewrite to `index.csr.html`
-  (or `index.html`) so deep links / client routes load the SPA. `assets` mode skips it.
 - `BLOCKED_REMOTE_PATHS` is a safety guard — add a regex for any path you must never
   overwrite (e.g. a live site before cutover).
+
+## Apache config (`public/.htaccess`)
+
+`public/.htaccess` is committed and the build copies it into the upload root automatically
+(`angular.json` assets: `public/` → build root), so it ships with every build/deploy — the
+deploy script does NOT generate it. It provides:
+
+- **SPA fallback** — unmatched URLs (client routes like `/admin`, `/cart`; deep links) rewrite to
+  `index.csr.html` (the no-prerender shell). Prerendered pages (`/`, `/about`) are real files,
+  served directly — so SEO is preserved and deep links still hydrate cleanly.
+- **Caching** — content-hashed assets `immutable` 1y; HTML `no-cache`.
+- **Security headers** + gzip.
+
+Edit `public/.htaccess` (not the server copy). The fallback targets `index.csr.html` — keep that
+file emitted (it is, for `outputMode: static` with client routes).
 
 ## Setup
 

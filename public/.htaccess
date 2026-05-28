@@ -1,0 +1,32 @@
+# Apache config for the static build on shared hosting (e.g. SiteGround).
+# Copied into the build output automatically (angular.json `assets`: public/ →
+# build root) and uploaded by scripts/deploy.mjs. Edit here, not on the server.
+
+RewriteEngine On
+
+# SPA fallback: requests that don't map to a real file or directory (client-only
+# routes like /admin, /cart, /account, deep links) serve the client shell so the
+# Angular router takes over. Prerendered pages (/, /about) are real files and are
+# served directly. `index.csr.html` is the no-prerender shell the static build emits.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.csr.html [L]
+
+<IfModule mod_headers.c>
+  # Build assets are content-hashed — safe to cache hard.
+  <FilesMatch "\.(?:js|css|woff2?|ttf|eot|svg|png|jpe?g|gif|webp|avif)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # HTML is regenerated each deploy — always revalidate.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Baseline security headers.
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript \
+    application/javascript application/json image/svg+xml
+</IfModule>
