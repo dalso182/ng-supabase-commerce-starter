@@ -1,0 +1,29 @@
+-- EXAMPLE (not applied — note the `.example` suffix). Rename to
+-- `0002_storage.sql` to activate. Demonstrates a private storage bucket with
+-- owner-scoped RLS. Adapt the bucket id, size, MIME types, and path scheme.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'user-uploads', 'user-uploads', false, 5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do nothing;
+
+-- Owner-scoped: a user may read/write only under a top-level folder named with
+-- their own uid, e.g. `{auth.uid()}/avatar.png`.
+create policy "user_uploads_owner_rw"
+  on storage.objects for all to authenticated
+  using (
+    bucket_id = 'user-uploads'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'user-uploads'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+-- Admins can read everything in the bucket (relies on public.is_admin() from
+-- 0001_foundation.sql).
+create policy "user_uploads_admin_read"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'user-uploads' and public.is_admin());

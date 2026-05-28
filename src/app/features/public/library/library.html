@@ -1,0 +1,87 @@
+<div class="lib">
+  <header class="lib__header">
+    <h1>Librería de componentes</h1>
+    <p class="lib__note">
+      Referencia de diseño: todos los componentes y tokens en un solo lugar. Aplica el branding en
+      los tokens y verifícalo aquí.
+    </p>
+  </header>
+
+  <section class="lib__section">
+    <h2>Colores</h2>
+    <div class="lib__swatches">
+      @for (c of colors; track c) {
+        <div class="swatch">
+          <span class="swatch__chip" [style.background]="'var(--' + c + ')'"></span>
+          <code>--{{ c }}</code>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="lib__section">
+    <h2>Tipografía</h2>
+    @for (t of typeScale; track t.token) {
+      <p class="type-sample" [style.font-size]="t.token">{{ t.label }} — {{ t.token }}</p>
+    }
+  </section>
+
+  <section class="lib__section">
+    <h2>Elevación</h2>
+    <div class="lib__row">
+      @for (s of shadows; track s) {
+        <div class="elevation" [style.box-shadow]="'var(--' + s + ')'">
+          <code>--{{ s }}</code>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="lib__section">
+    <h2>Botones</h2>
+    <div class="lib__row">
+      @for (v of variants; track v) {
+        <app-button [variant]="v">{{ v }}</app-button>
+      }
+      <app-button [disabled]="true">disabled</app-button>
+    </div>
+    <div class="lib__row"><app-button [block]="true">block</app-button></div>
+  </section>
+
+  <section class="lib__section">
+    <h2>Campos de formulario</h2>
+    <div class="lib__stack">
+      <app-form-field label="Etiqueta" hint="Texto de ayuda">
+        <input placeholder="Escribe algo" />
+      </app-form-field>
+      <app-form-field label="Con error" error="Este campo es obligatorio">
+        <input placeholder="Inválido" />
+      </app-form-field>
+    </div>
+  </section>
+
+  <section class="lib__section">
+    <h2>Alertas</h2>
+    <div class="lib__stack">
+      @for (t of tones; track t) {
+        <app-alert [tone]="t">Alerta {{ t }}</app-alert>
+      }
+    </div>
+  </section>
+
+  <section class="lib__section">
+    <h2>Tarjeta</h2>
+    <app-card>
+      <h3>Título de tarjeta</h3>
+      <p>Contenido dentro de una tarjeta.</p>
+    </app-card>
+  </section>
+
+  <section class="lib__section">
+    <h2>Spinner</h2>
+    <div class="lib__row">
+      <app-spinner />
+      <app-spinner [size]="32" />
+    </div>
+  </section>
+</div>

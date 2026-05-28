@@ -1,0 +1,148 @@
+<h2 mat-dialog-title class="media-picker__title">
+  <mat-icon>folder_open</mat-icon>
+  <span>Medios</span>
+</h2>
+
+<div class="media-picker__bar">
+  <nav class="media-picker__crumbs" aria-label="Ruta">
+    @for (crumb of crumbs(); track crumb.path; let last = $last) {
+      <button
+        mat-button
+        type="button"
+        class="media-picker__crumb"
+        [class.media-picker__crumb--active]="last"
+        [disabled]="last"
+        (click)="navigate(crumb.path)"
+      >
+        {{ crumb.label }}
+      </button>
+      @if (!last) {
+        <mat-icon class="media-picker__crumb-sep">chevron_right</mat-icon>
+      }
+    }
+  </nav>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="media-picker__search">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" placeholder="Buscar en esta carpeta…" />
+  </mat-form-field>
+</div>
+
+@if (creatingFolder()) {
+  <div class="media-picker__new-folder">
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="media-picker__new-folder-field"
+    >
+      <mat-label>Nombre de la carpeta</mat-label>
+      <input
+        matInput
+        [formControl]="folderNameControl"
+        (keyup.enter)="confirmNewFolder()"
+        placeholder="p. ej. banners"
+      />
+    </mat-form-field>
+    <button
+      mat-flat-button
+      type="button"
+      (click)="confirmNewFolder()"
+      [disabled]="loading() || uploading()"
+    >
+      Crear
+    </button>
+    <button mat-button type="button" (click)="cancelNewFolder()">Cancelar</button>
+  </div>
+}
+
+@if (loading() || uploading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<mat-dialog-content class="media-picker__content">
+  @if (errorMessage(); as msg) {
+    <div class="media-picker__error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ msg }}</span>
+    </div>
+  } @else if (listing(); as list) {
+    @if (visibleDirs().length === 0 && visibleFiles().length === 0 && !loading()) {
+      <p class="media-picker__empty">Sin coincidencias en esta carpeta.</p>
+    }
+
+    @if (visibleDirs().length > 0) {
+      <h3 class="media-picker__section">Carpetas</h3>
+      <div class="media-picker__grid media-picker__grid--folders">
+        @for (dir of visibleDirs(); track dir.path) {
+          <button
+            type="button"
+            class="media-picker__cell media-picker__cell--folder"
+            (click)="navigate(dir.path)"
+            [attr.aria-label]="'Abrir carpeta ' + dir.name"
+          >
+            <mat-icon>folder</mat-icon>
+            <span class="media-picker__name">{{ dir.name }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (visibleFiles().length > 0) {
+      <h3 class="media-picker__section">Archivos</h3>
+      <div class="media-picker__grid">
+        @for (file of visibleFiles(); track file.path) {
+          <button
+            type="button"
+            class="media-picker__cell media-picker__cell--file"
+            [class.media-picker__cell--recent]="file.path === recentlyUploaded()"
+            (click)="pick(file)"
+            [attr.aria-label]="'Seleccionar ' + file.name"
+          >
+            <span class="media-picker__thumb">
+              <img [src]="file.url" [alt]="file.name" loading="lazy" />
+            </span>
+            <span class="media-picker__name">{{ file.name }}</span>
+            <span class="media-picker__meta">{{ formatSize(file.size) }}</span>
+          </button>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="media-picker__actions">
+  <button
+    mat-icon-button
+    type="button"
+    (click)="goUp()"
+    matTooltip="Carpeta superior"
+    aria-label="Carpeta superior"
+    [disabled]="loading() || uploading() || (listing()?.parent ?? null) === null"
+  >
+    <mat-icon>arrow_upward</mat-icon>
+  </button>
+
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="creatingFolder.set(true)"
+    [disabled]="loading() || uploading() || creatingFolder()"
+  >
+    <mat-icon>create_new_folder</mat-icon>
+    Nueva carpeta
+  </button>
+
+  <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+  <button
+    mat-flat-button
+    type="button"
+    (click)="fileInput.click()"
+    [disabled]="loading() || uploading()"
+  >
+    <mat-icon>upload</mat-icon>
+    Subir archivo
+  </button>
+
+  <span class="media-picker__spacer"></span>
+  <button mat-button type="button" (click)="onCancel()" [disabled]="uploading()">Cancelar</button>
+</mat-dialog-actions>

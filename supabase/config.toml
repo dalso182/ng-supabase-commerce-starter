@@ -1,0 +1,53 @@
+# Supabase CLI config. https://supabase.com/docs/guides/cli/config
+#
+# Link this directory to a project once:
+#   npx supabase link --project-ref <ref>
+# Then: `npm run db:push` (apply migrations), `npm run db:types` (regenerate
+# types), `npm run functions:deploy` (deploy Edge Functions).
+# Local stack: `npx supabase start` then `npx supabase db reset`.
+
+project_id = "rivendel"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54329
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 100
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:4244"
+additional_redirect_urls = ["https://YOUR-DOMAIN.example"]
+jwt_expiry = 3600
+enable_signup = true
+
+# A trigger-invoked function (fired via pg_net) has no session JWT, so it must
+# skip JWT verification. See supabase/functions/example-notify.
+[functions.example-notify]
+verify_jwt = false

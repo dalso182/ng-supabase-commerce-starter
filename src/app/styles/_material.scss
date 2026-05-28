@@ -1,0 +1,42 @@
+// Angular Material theme — SCOPED to the admin surface only.
+//
+// Applied to `.admin-shell` (admin layout root) and `.cdk-overlay-container`
+// (where Material renders overlays, on <body>). The public site never receives
+// these tokens. Uses a system font stack (no Roboto web-font dependency) and a
+// neutral palette — swap the palette per project.
+
+@use '@angular/material' as mat;
+
+.admin-shell,
+.cdk-overlay-container {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: (
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif,
+        ),
+        brand-family: (
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif,
+        ),
+      ),
+      density: 0,
+    )
+  );
+}

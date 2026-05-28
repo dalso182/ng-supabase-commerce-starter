@@ -1,0 +1,65 @@
+<section class="login">
+  <app-card>
+    <h1 class="login__title">{{ title() }}</h1>
+
+    @if (error()) {
+      <app-alert tone="error">{{ error() }}</app-alert>
+    }
+    @if (notice()) {
+      <app-alert tone="success">{{ notice() }}</app-alert>
+    }
+
+    <form class="login__form" (ngSubmit)="submit()">
+      @if (mode() === 'signup') {
+        <app-form-field label="Nombre">
+          <input name="displayName" [(ngModel)]="displayName" autocomplete="name" />
+        </app-form-field>
+      }
+
+      <app-form-field label="Correo">
+        <input type="email" name="email" [(ngModel)]="email" required autocomplete="email" />
+      </app-form-field>
+
+      @if (mode() === 'signin' || mode() === 'signup') {
+        <app-form-field label="Contraseña">
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            [autocomplete]="mode() === 'signup' ? 'new-password' : 'current-password'"
+          />
+        </app-form-field>
+      }
+
+      <app-button type="submit" [block]="true" [disabled]="loading()">
+        @if (loading()) {
+          <app-spinner [size]="16" />
+        } @else {
+          {{ submitLabel() }}
+        }
+      </app-button>
+    </form>
+
+    @if (mode() === 'signin' || mode() === 'signup') {
+      <div class="login__divider"><span>o</span></div>
+      <app-button variant="secondary" [block]="true" (click)="google()">
+        Continuar con Google
+      </app-button>
+    }
+
+    <nav class="login__modes" aria-label="Opciones de acceso">
+      @if (mode() !== 'signin') {
+        <app-button variant="ghost" (click)="setMode('signin')">Iniciar sesión</app-button>
+      }
+      @if (mode() !== 'signup') {
+        <app-button variant="ghost" (click)="setMode('signup')">Crear cuenta</app-button>
+      }
+      @if (mode() !== 'magic') {
+        <app-button variant="ghost" (click)="setMode('magic')">Enlace por correo</app-button>
+      }
+      @if (mode() !== 'reset') {
+        <app-button variant="ghost" (click)="setMode('reset')">Olvidé mi contraseña</app-button>
+      }
+    </nav>
+  </app-card>
+</section>

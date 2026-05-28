@@ -1,0 +1,27 @@
+// Build-time SCSS tokens & helpers.
+//
+// Emits NO CSS — safe to `@use 'tokens' as t;` in any component without
+// duplicating output. Runtime values live in `_design-tokens.scss`.
+
+// Breakpoints (aligned with Angular CDK Breakpoints.Handset/Tablet)
+$bp-handset-max: 599.98px;
+$bp-tablet-max: 959.98px;
+$bp-desktop-min: 1280px;
+
+@mixin handset {
+  @media (max-width: $bp-handset-max) {
+    @content;
+  }
+}
+
+@mixin gt-handset {
+  @media (min-width: 600px) {
+    @content;
+  }
+}
+
+@mixin tablet-down {
+  @media (max-width: $bp-tablet-max) {
+    @content;
+  }
+}

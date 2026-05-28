@@ -1,0 +1,9 @@
+{
+  "//": "Copy to .mcp.json and set your Supabase project_ref to enable the Supabase MCP server in Claude Code.",
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=YOUR-PROJECT-REF"
+    }
+  }
+}

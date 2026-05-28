@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.file-upload__name {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

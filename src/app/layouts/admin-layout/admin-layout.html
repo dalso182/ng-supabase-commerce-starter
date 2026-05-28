@@ -1,0 +1,39 @@
+<mat-sidenav-container class="admin-shell">
+  <mat-sidenav
+    #drawer
+    class="admin-sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+  >
+    <div class="admin-brand">Admin</div>
+
+    <mat-nav-list>
+      @for (item of navItems; track item.link) {
+        <a
+          mat-list-item
+          [routerLink]="item.link"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          (click)="isHandset() && drawer.close()"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="admin-toolbar">
+      @if (isHandset()) {
+        <button type="button" mat-button (click)="drawer.toggle()">Menú</button>
+      }
+      <span class="admin-toolbar__title">Panel de administración</span>
+      <span class="admin-toolbar__spacer"></span>
+      <a mat-stroked-button routerLink="/">Ver sitio</a>
+    </mat-toolbar>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

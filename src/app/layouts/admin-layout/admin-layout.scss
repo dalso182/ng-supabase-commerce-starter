@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  height: 100dvh;
+}
+
+.admin-shell {
+  height: 100%;
+}
+
+.admin-sidenav {
+  width: 240px;
+}
+
+.admin-brand {
+  padding: 20px 16px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+}
+
+.admin-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+}
+
+.admin-content {
+  padding: 24px;
+}
+
+a.is-active {
+  background: var(--mat-sys-secondary-container, rgba(0, 0, 0, 0.06));
+}

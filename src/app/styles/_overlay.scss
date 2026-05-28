@@ -1,0 +1,18 @@
+// CDK overlay structural styles (positioning + backdrop) for our custom toasts
+// and dialogs — and Angular Material's overlays in admin. Replaces importing
+// @angular/cdk/overlay-prebuilt.css.
+@use '@angular/cdk' as cdk;
+
+@include cdk.overlay();
+
+// Visual styling for our custom CDK Dialog container (Material uses its own
+// container class, so this never touches admin dialogs). Theme at handoff.
+.cdk-dialog-container {
+  display: block;
+  max-width: min(92vw, 32rem);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+}

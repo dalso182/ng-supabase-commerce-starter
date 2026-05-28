@@ -1,0 +1,8 @@
+// Global stylesheet entry point.
+// Order matters: runtime tokens first, then element defaults, then the
+// admin-scoped Material theme.
+
+@use 'design-tokens';
+@use 'base';
+@use 'material';
+@use 'overlay';

@@ -1,0 +1,55 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <!-- TODO: replace with the project name / logo -->
+    <a class="brand" routerLink="/" (click)="closeMenu()">Mi Aplicación</a>
+
+    @if (isHandset()) {
+      <button
+        type="button"
+        class="nav-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="nav-principal"
+        aria-label="Abrir menú de navegación"
+        (click)="toggleMenu()"
+      >
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+    }
+
+    <nav id="nav-principal" class="site-nav" [class.site-nav--open]="menuOpen() && isHandset()">
+      <ul class="site-nav__list">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+            >Inicio</a
+          >
+        </li>
+        <li>
+          <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">Acerca de</a>
+        </li>
+        <li class="site-nav__action">
+          <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()"
+            >Iniciar sesión</a
+          >
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido" class="site-main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__legal">© {{ year }} Mi Aplicación</p>
+  </div>
+</footer>

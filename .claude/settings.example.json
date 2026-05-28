@@ -1,0 +1,13 @@
+{
+  "//": "Copy to .claude/settings.json (shared) to enable the Supabase MCP server and pre-allow common safe commands. Add 'mcp__supabase__execute_sql' to allow SQL via MCP without a prompt.",
+  "enabledMcpjsonServers": ["supabase"],
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(npm run format)",
+      "Bash(npm run format:check)",
+      "Bash(node scripts/deploy.mjs --dry-run)"
+    ]
+  }
+}
