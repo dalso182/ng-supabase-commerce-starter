@@ -1,5 +1,5 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import type { AuthError, User } from '@supabase/supabase-js';
 
 import { SupabaseService } from '../supabase/supabase.service';
@@ -24,6 +24,7 @@ export type CurrentUser = User | null | undefined;
 export class AuthService {
   private readonly supabase = inject(SupabaseService);
   private readonly document = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly _currentUser = signal<CurrentUser>(undefined);
   readonly currentUser = this._currentUser.asReadonly();
@@ -42,6 +43,13 @@ export class AuthService {
   readonly ready: Promise<void>;
 
   constructor() {
+    // Browser-only: touching the Supabase client on the server (prerender)
+    // initializes its Realtime WebSocket, which throws under Node. On the server
+    // the user stays `undefined` and the navbar renders signed-out.
+    if (!this.isBrowser) {
+      this.ready = Promise.resolve();
+      return;
+    }
     this.ready = this.hydrateInitialSession();
     this.supabase.client.auth.onAuthStateChange((_event, session) => {
       this._currentUser.set(session?.user ?? null);

@@ -1,0 +1,16 @@
+<h1>Mi cuenta</h1>
+
+<app-card>
+  @if (user(); as u) {
+    <p>
+      Sesión iniciada como <strong>{{ u.email }}</strong
+      >.
+    </p>
+    @if (isAdmin()) {
+      <p><a routerLink="/admin">Ir al panel de administración →</a></p>
+    }
+    <app-button variant="secondary" (click)="signOut()">Cerrar sesión</app-button>
+  } @else {
+    <p>No has iniciado sesión.</p>
+  }
+</app-card>

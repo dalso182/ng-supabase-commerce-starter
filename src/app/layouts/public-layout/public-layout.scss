@@ -68,7 +68,8 @@
   padding: 0;
   list-style: none;
 
-  a {
+  a,
+  .nav-linkbtn {
     color: var(--color-text-muted);
 
     &:hover,
@@ -76,6 +77,24 @@
       color: var(--color-text);
     }
   }
+}
+
+.nav-linkbtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.nav-badge {
+  display: inline-block;
+  min-width: 1.2em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-xs);
+  text-align: center;
 }
 
 @include t.handset {

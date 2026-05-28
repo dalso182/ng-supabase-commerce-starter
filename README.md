@@ -68,18 +68,20 @@ src/app/
   core/
     auth/        # auth.service.ts, admin.guard.ts, customer.guard.ts, profiles.service.ts
     supabase/    # supabase.service.ts (single typed client), database.types.ts
+    cart/        # cart.service.ts (signal cart, localStorage-persisted)
     storage/     # local-storage.service.ts (SSR-safe), supabase-storage.service.ts (uploads)
     seo/         # seo.service.ts (title/meta/canonical/OG per route)
     overlay/     # toast.service.ts + dialog.service.ts (CDK; public-safe)
     media/       # media-browser.service.ts (client for the PHP media endpoints)
     config/      # config.service.ts (typed env / boot hook)
+    format/      # money.ts (formatMoney)
     errors/      # global-error-handler.ts
   shared/
     ui/          # button, form-field, alert, card, spinner, file-upload
     validators/  # generic validators + error-message map
-  layouts/       # public-layout (custom), admin-layout (Material)
+  layouts/       # public-layout (custom, auth-aware navbar), admin-layout (Material)
   features/
-    public/      # home, about, login, library (component gallery), not-found
+    public/      # home, about, cart, account, login, library (gallery), not-found
     admin/       # dashboard (+ media picker demo), settings, media/ (lazy)
   styles/        # design tokens + global SCSS
   app.routes.server.ts   # prerender / client render modes
@@ -87,13 +89,15 @@ server/          # PHP media endpoints (list/upload/create-folder + admin gate)
 supabase/        # config.toml, migrations/, functions/ (Deno + _shared/)
 scripts/         # deploy.mjs, upload-endpoints.mjs (SFTP)
 proxy.conf.mjs   # dev-server /media proxy
-.claude/skills/  # database, deploy, theme, commit-and-document
+.claude/skills/  # database, deploy, theme, stores, commit-and-document
 ```
 
 ## Routing & rendering
 
-- **Public** routes render inside `PublicLayout`: `/` (Inicio), `/about` (Acerca de),
-  `/login` (custom auth page, lazy), `/library` (component gallery, lazy, not in nav), `**` 404.
+- **Public** routes render inside `PublicLayout` — an **auth-aware navbar** (cart count;
+  Cuenta/Admin/Salir when signed in, Iniciar sesión when out): `/` (Inicio), `/about` (Acerca de),
+  `/cart` (Carrito), `/account` (Mi cuenta, `customerGuard`), `/login` (lazy),
+  `/library` (component gallery, lazy, not in nav), `**` 404.
 - **Admin** is lazy-loaded under `/admin` behind `adminGuard`: `/admin` (Panel),
   `/admin/settings` (Configuración). Unauthenticated visitors are redirected to `/login`.
 - Render strategy is in `src/app/app.routes.server.ts`: static pages are **prerendered**, the
@@ -114,6 +118,9 @@ Wired and ready (styled minimally — theme them at design handoff):
   (browse folders, upload, create folders) for self-hosted media on Apache hosting. The admin
   dashboard has a demo "Seleccionar imagen" button.
 - **Realtime** — `PresenceService` (a "who's online" example over Supabase Channels).
+- **Commerce** — `CartService` (signal cart, localStorage-persisted, anonymous-friendly) + a
+  `/cart` page, plus `formatMoney` for prices. Add a catalog + `place_order` checkout per store —
+  see the **`stores`** skill.
 - **Config / forms** — `ConfigService` (+ app-initializer hook) and `shared/validators/`.
 
 ## Supabase
@@ -182,10 +189,18 @@ to the host's media folder separately via `npm run endpoints:upload:dev|prod`; o
 
 ## Claude Code
 
-`.claude/skills/` holds on-demand skills (`database`, `deploy`, `theme`, `commit-and-document`);
-`CLAUDE.md` is the slim always-on index. To enable the Supabase MCP server, copy
-`.mcp.json.example` → `.mcp.json` and `.claude/settings.example.json` → `.claude/settings.json`,
-then set your `project_ref`.
+`.claude/skills/` holds on-demand skills (`database`, `deploy`, `theme`, `stores`,
+`commit-and-document`); `CLAUDE.md` is the slim always-on index. To enable the Supabase MCP
+server, copy `.mcp.json.example` → `.mcp.json` and `.claude/settings.example.json` →
+`.claude/settings.json`, then set your `project_ref`.
+
+## Building a store
+
+This base ships the commerce plumbing (cart, auth, media manager, admin shell); you add the
+catalog + checkout per store. The **`stores`** skill is the step-by-step guide —
+`products` table + RLS, a `CatalogService`, wiring `CartService`, a transactional `place_order`
+RPC + `CheckoutService`, product images via the media picker, money formatting, and admin CRUD —
+ending in a "launch-a-store" checklist.
 
 ## Use as a template
 

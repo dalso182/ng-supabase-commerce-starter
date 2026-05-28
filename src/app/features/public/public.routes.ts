@@ -1,13 +1,22 @@
 import { Routes } from '@angular/router';
 
+import { customerGuard } from '../../core/auth/customer.guard';
 import { About } from './about/about';
+import { Cart } from './cart/cart';
 import { Home } from './home/home';
 import { NotFound } from './not-found/not-found';
 
 export const PUBLIC_ROUTES: Routes = [
   { path: '', component: Home, title: 'Inicio' },
   { path: 'about', component: About, title: 'Acerca de' },
-  // Lazy so supabase-js (pulled in via AuthService) stays out of the home chunk.
+  { path: 'cart', component: Cart, title: 'Carrito' },
+  // Signed-in only (redirects to /login otherwise).
+  {
+    path: 'account',
+    loadComponent: () => import('./account/account').then((m) => m.Account),
+    canActivate: [customerGuard],
+    title: 'Mi cuenta',
+  },
   {
     path: 'login',
     loadComponent: () => import('./login/login').then((m) => m.Login),

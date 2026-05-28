@@ -16,6 +16,7 @@ Rule of thumb: **CLAUDE.md = always true. A skill = true only sometimes.**
 | `database` | Supabase/Postgres: migrations, RLS + `is_admin()`, type regen, Edge Functions, local CLI | You touch anything below the UI — schema, policy, RPC, fn   |
 | `deploy`   | Static build + SFTP deploy to shared hosting, env tiers, `.htaccess` SPA fallback        | You ship the app or wrangle environments                    |
 | `theme`    | Design tokens, applying a brand handoff, fonts, the admin Material theme, the /library gallery | You touch color, type, spacing, or component appearance     |
+| `stores`   | E-commerce: cart, catalog/products, `place_order` RPC + checkout, product images, money, admin CRUD | You build storefront commerce — products, cart, prices, orders |
 
 ### Workflow skills
 

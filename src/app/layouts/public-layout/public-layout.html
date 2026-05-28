@@ -35,10 +35,33 @@
           <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">Acerca de</a>
         </li>
         <li class="site-nav__action">
-          <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()"
-            >Iniciar sesión</a
-          >
+          <a routerLink="/cart" routerLinkActive="is-active" (click)="closeMenu()">
+            Carrito
+            @if (cartCount() > 0) {
+              <span class="nav-badge">{{ cartCount() }}</span>
+            }
+          </a>
         </li>
+
+        @if (isSignedIn()) {
+          <li class="site-nav__action">
+            <a routerLink="/account" routerLinkActive="is-active" (click)="closeMenu()">Cuenta</a>
+          </li>
+          @if (isAdmin()) {
+            <li class="site-nav__action">
+              <a routerLink="/admin" routerLinkActive="is-active" (click)="closeMenu()">Admin</a>
+            </li>
+          }
+          <li class="site-nav__action">
+            <button type="button" class="nav-linkbtn" (click)="signOut()">Salir</button>
+          </li>
+        } @else {
+          <li class="site-nav__action">
+            <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()"
+              >Iniciar sesión</a
+            >
+          </li>
+        }
       </ul>
     </nav>
   </div>

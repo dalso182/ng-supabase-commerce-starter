@@ -42,12 +42,12 @@ component SCSS can `@use 'tokens' as t;`.
 ## Directory map
 
 ```
-src/app/core/      # singletons: supabase, auth (+guards), seo, overlay (toast/dialog),
-                   #   storage, media, config, errors
+src/app/core/      # singletons: supabase, auth (+guards), cart, seo, overlay (toast/dialog),
+                   #   storage, media, config, format, errors
 src/app/shared/    # ui/ (button, form-field, alert, card, spinner, file-upload) + validators/
-src/app/layouts/   # public-layout (custom), admin-layout (Material)
-src/app/features/  # public/ (home, about, login, library, not-found) + admin/ (dashboard,
-                   #   settings, media; lazy)
+src/app/layouts/   # public-layout (custom, auth-aware navbar), admin-layout (Material)
+src/app/features/  # public/ (home, about, cart, account, login, library, not-found) +
+                   #   admin/ (dashboard, settings, media; lazy)
 src/app/styles/    # design tokens + global SCSS (+ _overlay.scss)
 server/            # PHP media endpoints (list/upload/create-folder + Supabase admin gate)
 supabase/          # config.toml, migrations/, functions/ (Deno + _shared/)
@@ -55,10 +55,11 @@ scripts/           # deploy.mjs, upload-endpoints.mjs (SFTP)
 proxy.conf.mjs     # dev-server /media proxy
 ```
 
-Building blocks (styled minimally, theme at handoff): `SeoService`, `ToastService` +
-`DialogService` (CDK, public-safe) + a global `ErrorHandler`, `SupabaseStorageService`,
-`PresenceService`, `ConfigService`, `shared/validators`, the admin media picker (PHP-backed),
-and the `/library` component gallery.
+Building blocks (styled minimally, theme at handoff): `CartService` (signal cart) + `formatMoney`,
+`SeoService`, `ToastService` + `DialogService` (CDK, public-safe) + a global `ErrorHandler`,
+`SupabaseStorageService`, `PresenceService`, `ConfigService`, `shared/validators`, the admin media
+picker (PHP-backed), and the `/library` component gallery. The storefront navbar is auth-aware
+(cart count, account/admin/login/logout), so the public bundle includes Supabase auth.
 
 ## Commands
 
@@ -71,6 +72,7 @@ and the `/library` component gallery.
 - **database** — Supabase data layer: migrations, RLS + `is_admin()`, type regen, Edge Functions.
 - **deploy** — static build + SFTP deploy, env tiers, `.htaccess` SPA fallback, PHP media endpoints.
 - **theme** — design tokens, applying a brand handoff, fonts, admin Material theme, `/library`.
+- **stores** — e-commerce: cart, catalog table, `place_order` RPC / checkout, product images, money, admin CRUD.
 - **commit-and-document** — wrap-up: refresh docs + clean, targeted commit.
 
 > Optional Claude config templates live at `.mcp.json.example` and

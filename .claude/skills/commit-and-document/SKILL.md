@@ -16,6 +16,7 @@ Wrap-up routine: refresh stale docs, then make a clean, targeted commit.
   - data layer (schema, RLS, migrations, functions, types) → `database`
   - build / deploy / env / `.htaccess` → `deploy`
   - styling, tokens, fonts, component appearance, `/library` → `theme`
+  - cart, catalog/products, checkout/orders, prices, storefront commerce → `stores`
 - `README.md` — for humans (setup, scripts, structure). Update for user-facing changes.
 
 ## Steps

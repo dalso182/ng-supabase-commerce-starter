@@ -1,0 +1,42 @@
+<h1>Carrito</h1>
+
+@if (cart.isEmpty()) {
+  <app-card>
+    <p>Tu carrito está vacío.</p>
+    <app-button (click)="addSample()">Agregar artículo de ejemplo</app-button>
+  </app-card>
+} @else {
+  <app-card>
+    <ul class="cart__lines">
+      @for (item of cart.items(); track item.id) {
+        <li class="cart__line">
+          <span class="cart__name">{{ item.name }}</span>
+          <span class="cart__price">{{ money(item.price) }}</span>
+          <span class="cart__qty">
+            <app-button variant="secondary" (click)="cart.setQuantity(item.id, item.quantity - 1)"
+              >-</app-button
+            >
+            <span class="cart__count">{{ item.quantity }}</span>
+            <app-button variant="secondary" (click)="cart.setQuantity(item.id, item.quantity + 1)"
+              >+</app-button
+            >
+          </span>
+          <span class="cart__total">{{ money(item.price * item.quantity) }}</span>
+          <app-button variant="ghost" (click)="cart.remove(item.id)">Quitar</app-button>
+        </li>
+      }
+    </ul>
+
+    <div class="cart__summary">
+      <span>Subtotal</span>
+      <strong>{{ money(cart.subtotal()) }}</strong>
+    </div>
+
+    <div class="cart__actions">
+      <app-button variant="secondary" (click)="cart.clear()">Vaciar</app-button>
+      <app-button (click)="addSample()">Agregar otro (demo)</app-button>
+      <!-- TODO: wire checkout to a place_order RPC — see the `stores` skill. -->
+      <app-button [disabled]="true">Pagar (pendiente)</app-button>
+    </div>
+  </app-card>
+}

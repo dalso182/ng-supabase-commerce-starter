@@ -1,18 +1,26 @@
 import { Injectable } from '@angular/core';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 
 import { environment } from '../../../environments/environment';
 import type { Database } from './database.types';
 
 /**
- * Single, app-wide Supabase client. Inject this service anywhere a query,
- * auth call, or storage operation is needed — do not call `createClient`
- * elsewhere.
+ * Single, app-wide Supabase client. Inject this service anywhere a query, auth
+ * call, or storage operation is needed — never call `createClient` elsewhere.
+ *
+ * The client is created LAZILY on first access. This matters for SSR/prerender:
+ * supabase-js initializes a Realtime (WebSocket) client in its constructor, which
+ * throws under Node without native WebSocket. As long as nothing touches `.client`
+ * during prerender (AuthService is browser-guarded), the build stays clean.
  */
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
-  readonly client: SupabaseClient<Database> = createClient<Database>(
-    environment.supabaseUrl,
-    environment.supabaseAnonKey,
-  );
+  private _client?: SupabaseClient<Database>;
+
+  get client(): SupabaseClient<Database> {
+    return (this._client ??= createClient<Database>(
+      environment.supabaseUrl,
+      environment.supabaseAnonKey,
+    ));
+  }
 }
