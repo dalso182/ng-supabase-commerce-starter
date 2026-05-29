@@ -1,17 +1,22 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard } from '../../core/auth/admin.guard';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { Dashboard } from './dashboard/dashboard';
+import { AdminOrders } from './orders/admin-orders';
+import { AdminProducts } from './products/admin-products';
 import { Settings } from './settings/settings';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
     component: AdminLayout,
-    canActivate: [adminGuard],
+    // TODO(auth): admin access is UNGUARDED for development (per request). Before
+    // shipping, re-add `import { adminGuard } from '../../core/auth/admin.guard'`
+    // and `canActivate: [adminGuard]` here so only admins can reach /admin.
     children: [
       { path: '', component: Dashboard, title: 'Panel' },
+      { path: 'products', component: AdminProducts, title: 'Productos' },
+      { path: 'orders', component: AdminOrders, title: 'Pedidos' },
       { path: 'settings', component: Settings, title: 'Configuración' },
     ],
   },

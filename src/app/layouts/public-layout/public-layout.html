@@ -34,6 +34,15 @@
         <li>
           <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">Acerca de</a>
         </li>
+        <li>
+          <a routerLink="/products" routerLinkActive="is-active" (click)="closeMenu()">Productos</a>
+        </li>
+        <!-- TODO(auth): temporary — Admin is always reachable for development; the
+             route's adminGuard is disabled (see admin.routes.ts). Restore the
+             isSignedIn()/isAdmin() gate + guard before shipping. -->
+        <li>
+          <a routerLink="/admin" routerLinkActive="is-active" (click)="closeMenu()">Admin</a>
+        </li>
         <li class="site-nav__action">
           <a routerLink="/cart" routerLinkActive="is-active" (click)="closeMenu()">
             Carrito
@@ -47,11 +56,6 @@
           <li class="site-nav__action">
             <a routerLink="/account" routerLinkActive="is-active" (click)="closeMenu()">Cuenta</a>
           </li>
-          @if (isAdmin()) {
-            <li class="site-nav__action">
-              <a routerLink="/admin" routerLinkActive="is-active" (click)="closeMenu()">Admin</a>
-            </li>
-          }
           <li class="site-nav__action">
             <button type="button" class="nav-linkbtn" (click)="signOut()">Salir</button>
           </li>

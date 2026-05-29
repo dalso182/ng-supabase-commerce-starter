@@ -1,0 +1,60 @@
+<h1>Productos</h1>
+
+<form class="filters" (ngSubmit)="search()">
+  <input
+    class="filters__search"
+    name="q"
+    [(ngModel)]="q"
+    placeholder="Buscar productos"
+    aria-label="Buscar productos"
+  />
+  <select name="category" [(ngModel)]="categoryId" aria-label="Categoría" (change)="search()">
+    <option value="">Todas las categorías</option>
+    @for (c of categories(); track c.id) {
+      <option [value]="c.id">{{ c.name }}</option>
+    }
+  </select>
+  <select name="sort" [(ngModel)]="sort" aria-label="Ordenar" (change)="search()">
+    <option value="relevance">Relevancia</option>
+    <option value="price-asc">Precio: menor a mayor</option>
+    <option value="price-desc">Precio: mayor a menor</option>
+    <option value="recent">Más recientes</option>
+  </select>
+  <label class="filters__check">
+    <input type="checkbox" name="onSale" [(ngModel)]="onSaleOnly" (change)="search()" />
+    Solo ofertas
+  </label>
+  <app-button type="submit" variant="secondary">Buscar</app-button>
+</form>
+
+@if (loading()) {
+  <app-spinner />
+} @else if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+} @else if (products().length === 0) {
+  <app-card><p>No hay productos disponibles todavía.</p></app-card>
+} @else {
+  <ul class="grid">
+    @for (p of products(); track p.id) {
+      <li>
+        <app-card>
+          <a class="product__link" [routerLink]="['/products', p.slug]">
+            @if (p.image_url) {
+              <img class="product__img" [src]="p.image_url" [alt]="p.name" loading="lazy" />
+            }
+            <h2 class="product__name">{{ p.name }}</h2>
+          </a>
+          <p class="product__price">
+            @if (p.sale_price !== null && p.sale_price < p.price) {
+              <span class="product__sale">{{ money(p.sale_price) }}</span>
+              <span class="product__was">{{ money(p.price) }}</span>
+            } @else {
+              {{ money(p.price) }}
+            }
+          </p>
+          <app-button [block]="true" (click)="addToCart(p)">Agregar</app-button>
+        </app-card>
+      </li>
+    }
+  </ul>
+}

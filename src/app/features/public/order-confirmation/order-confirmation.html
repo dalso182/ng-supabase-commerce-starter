@@ -1,0 +1,50 @@
+<app-card>
+  <h1>¡Gracias por tu pedido!</h1>
+  <p>
+    Tu número de pedido es
+    <strong
+      ><code>{{ id() }}</code></strong
+    >.
+  </p>
+  @if (placedTotal() !== null) {
+    <p class="confirm__total">
+      Total: <strong>{{ money(placedTotal()!) }}</strong>
+    </p>
+  }
+</app-card>
+
+@if (loading()) {
+  <app-spinner />
+} @else if (order(); as o) {
+  <app-card>
+    <h2>Detalle</h2>
+    <ul class="confirm__lines">
+      @for (item of o.items; track item.id) {
+        <li>
+          <span>{{ item.quantity }} × {{ item.product_name }}</span>
+          <span>{{ money(item.line_total) }}</span>
+        </li>
+      }
+    </ul>
+    <div class="confirm__row">
+      <span>Total</span>
+      <strong>{{ money(o.order.total) }}</strong>
+    </div>
+  </app-card>
+} @else if (!isSignedIn() && placedTotal() === null) {
+  <app-card>
+    <h2>Consultar pedido</h2>
+    <p>Ingresa el correo del pedido para ver el detalle.</p>
+    @if (lookupError()) {
+      <app-alert tone="error">{{ lookupError() }}</app-alert>
+    }
+    <form (ngSubmit)="lookupGuest()">
+      <app-form-field label="Correo">
+        <input type="email" name="email" [(ngModel)]="guestEmail" autocomplete="email" />
+      </app-form-field>
+      <app-button type="submit">Consultar</app-button>
+    </form>
+  </app-card>
+}
+
+<p><app-button variant="secondary" routerLink="/products">Seguir comprando</app-button></p>

@@ -85,8 +85,9 @@ src/app/
     validators/  # generic validators + error-message map
   layouts/       # public-layout (custom, auth-aware navbar), admin-layout (Material)
   features/
-    public/      # home, about, cart, account, login, library (gallery), not-found
-    admin/       # dashboard (+ media picker demo), settings, media/ (lazy)
+    public/      # home, about, products, product-detail, cart, checkout, order-confirmation,
+                 #   account, login, library (gallery), not-found
+    admin/       # dashboard, products (+ editor dialog), orders, settings, media/ (lazy)
   styles/        # design tokens + global SCSS
   app.routes.server.ts   # prerender / client render modes
 server/          # PHP media endpoints (list/upload/create-folder + admin gate)
@@ -124,8 +125,9 @@ Wired and ready (styled minimally — theme them at design handoff):
 - **Realtime** — `PresenceService` (a "who's online" example over Supabase Channels).
 - **Commerce** — a complete generic **data layer**: catalog/cart/coupons/orders/shipping schema +
   RLS + RPCs (`place_order`, `validate_coupon`, …) and typed services (`CatalogService`,
-  `OrdersService`, dual-backend `CartService`, admin reporting), plus `formatMoney`. The storefront
-  + admin UI is per store — see the **`stores`** skill.
+  `OrdersService`, dual-backend `CartService`, admin reporting), plus `formatMoney` — and a minimal
+  storefront + admin **reference UI** on top (products, cart, checkout, confirmation; admin
+  dashboard/products/orders). Customize per store; see the **`stores`** skill.
 - **Config / forms** — `ConfigService` (+ app-initializer hook) and `shared/validators/`.
 
 ## Supabase
@@ -207,9 +209,10 @@ server, copy `.mcp.json.example` → `.mcp.json` and `.claude/settings.example.j
 
 This base ships the full commerce **data layer** — catalog, cart, coupons, orders, shipping, and
 admin-reporting schema + RLS + RPCs (`place_order`, `validate_coupon`, …) with typed services and a
-dual-backend `CartService`. What's left per store is the **UI**: storefront product/checkout pages
-and admin CRUD screens. The **`stores`** skill maps every table, RPC, and service and lists the
-remaining UI passes.
+dual-backend `CartService` — **plus a minimal reference UI** (storefront product list/detail, cart
+with coupons, checkout, order confirmation; admin dashboard, product CRUD, and an orders queue).
+Customize and extend it per store. The **`stores`** skill maps every table, RPC, service, and the
+shipped UI, and lists what's deferred (category/coupon/shipping admin, order emails, payments).
 
 ## Use as a template
 

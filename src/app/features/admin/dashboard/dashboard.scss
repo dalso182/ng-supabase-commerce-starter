@@ -1,0 +1,36 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat__value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+}
+
+.series h2 {
+  margin-top: 0;
+  font-size: var(--font-size-lg);
+}
+
+.series__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.series__table th,
+.series__table td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}

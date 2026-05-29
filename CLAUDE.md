@@ -46,8 +46,9 @@ src/app/core/      # singletons: supabase, auth (+guards), cart, catalog, orders
                    #   settings, seo, overlay (toast/dialog), storage, media, config, format, errors
 src/app/shared/    # ui/ (button, form-field, alert, card, spinner, file-upload) + validators/
 src/app/layouts/   # public-layout (custom, auth-aware navbar), admin-layout (Material)
-src/app/features/  # public/ (home, about, cart, account, login, library, not-found) +
-                   #   admin/ (dashboard, settings, media; lazy)
+src/app/features/  # public/ (home, about, products, product-detail, cart, checkout,
+                   #   order-confirmation, account, login, library, not-found) +
+                   #   admin/ (dashboard, products, orders, settings, media; lazy)
 src/app/styles/    # design tokens + global SCSS (+ _overlay.scss)
 server/            # PHP media endpoints (list/upload/create-folder + Supabase admin gate)
 supabase/          # config.toml, migrations/, functions/ (Deno + _shared/)
@@ -64,8 +65,10 @@ picker (PHP-backed), and the `/library` component gallery. The storefront navbar
 A generic **commerce data layer** also ships: catalog/cart/coupons/orders/shipping/reports schema +
 RLS + RPCs (`place_order`, `validate_coupon`, …) in `supabase/migrations/0003–0008`, with typed
 services under `core/{catalog,orders,reports,settings}` and a dual-backend `CartService`. These
-services use the untyped `SupabaseService.db` handle until `npm run db:types` is run. The
-storefront/admin commerce UI is per-store — see the `stores` skill.
+services use the untyped `SupabaseService.db` handle until `npm run db:types` is run. A minimal
+storefront + admin **reference UI** drives it (products, cart, checkout, order confirmation; admin
+dashboard/products/orders) — customize per store (see the `stores` skill). NOTE: admin auth is
+temporarily disabled for dev (`TODO(auth)` in `admin.routes.ts` + the navbar).
 
 ## Commands
 

@@ -5,9 +5,9 @@ description: Use when building storefront / e-commerce features on this template
 
 # stores
 
-This template ships a complete, generic **commerce data layer** — schema + RLS + RPCs + typed
-services. What's NOT here yet: the storefront pages, the checkout UI, and the admin CRUD screens.
-You build the UI; the plumbing is done.
+This template ships a complete, generic **commerce data layer** (schema + RLS + RPCs + typed
+services) **plus a minimal, brand-free reference UI** that drives it end-to-end. Treat the UI as a
+starting point — customize/extend it per store, then theme it (`theme` skill).
 
 > **Untyped DB handle.** The commerce tables/RPCs aren't in `database.types.ts` yet, so the
 > commerce services reach Supabase through `SupabaseService.db` (an untyped client) instead of
@@ -69,17 +69,28 @@ recomputes `subtotal/discount/total` **server-side** (client amounts are display
 signed-in user's server cart, and rolls everything back on any error. Call it from
 `OrdersService.placeOrder`; on `ok` route to a confirmation page and `cart.clear()`.
 
-## What's left to build (UI passes)
+## Reference UI (shipped)
 
-1. **Storefront** under `features/public/`: product list/detail (`CatalogService.search` /
-   `getBySlug`), a coupon field on the cart (`cart.applyCoupon`), a checkout form → `placeOrder`,
-   and an order-confirmation page (`getGuestOrder` for guests). Wire the cart page's "Pagar
-   (pendiente)" button; remove the demo "add sample" button.
-2. **Admin** under `features/admin/` (Material is fine here): product/category/coupon/shipping/
-   static-page CRUD (use the media picker for `image_url`), an orders queue (`getAdminOrders`,
-   `updateStatus`, `cancelOrder`), and dashboard widgets (`DashboardService`, `CustomersService`).
-3. **Order emails** (optional): an Edge Function fired on order-placed (pg_net + vault) — adapt
-   `supabase/functions/example-notify` and the notify block in `0001_foundation.sql` (`database` skill).
+**Storefront** (`features/public/`, all lazy + client-rendered): `products/` (filterable grid →
+`CatalogService.search`), `product-detail/` (`/products/:slug` → `getBySlug`), `cart/` (coupon field
+via `cart.applyCoupon` + discount/total), `checkout/` (buyer + shipping form → `placeOrder`),
+`order-confirmation/` (`/order/:id`; total from router state, `getMyOrder` signed-in or
+`getGuestOrder` for guests). The navbar has a "Productos" link.
+
+**Admin** (`features/admin/`, Material): `dashboard/` (stat cards from `DashboardService`),
+`products/` (MatTable list + active/featured toggles + a `product-editor-dialog` reusing the media
+picker for `image_url`), `orders/` (status-filter queue → `updateStatus` / `cancelOrder`).
+
+> **Dev shortcut — revert before shipping.** `admin.routes.ts` currently has **no `adminGuard`** and
+> the navbar shows the Admin link to everyone (both marked `TODO(auth)`). The data layer is still
+> protected (admin RPCs/RLS require `is_admin()`), so a non-admin who reaches `/admin` just sees
+> empty/errored data. Restore the guard + the `isAdmin()` nav gate for production.
+
+## Still to build (the "full" pass)
+Admin CRUD for categories / coupons / shipping / static-pages, the settings form, account order
+history, dashboard charts, payment integration, and **order emails** — an Edge Function fired on
+order-placed (adapt `supabase/functions/example-notify` + the notify block in
+`0001_foundation.sql`; see the `database` skill).
 
 ## Conventions when extending
 

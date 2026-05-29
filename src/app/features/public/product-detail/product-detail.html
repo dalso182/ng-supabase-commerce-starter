@@ -1,0 +1,38 @@
+@if (loading()) {
+  <app-spinner />
+} @else if (error()) {
+  <app-alert tone="error">{{ error() }}</app-alert>
+} @else if (product(); as p) {
+  <article class="detail">
+    @if (p.image_url) {
+      <img class="detail__img" [src]="p.image_url" [alt]="p.name" />
+    }
+    <div class="detail__info">
+      <h1>{{ p.name }}</h1>
+      <p class="detail__price">
+        @if (p.sale_price !== null && p.sale_price < p.price) {
+          <span class="detail__sale">{{ money(p.sale_price) }}</span>
+          <span class="detail__was">{{ money(p.price) }}</span>
+        } @else {
+          {{ money(p.price) }}
+        }
+      </p>
+      @if (p.description) {
+        <p class="detail__desc">{{ p.description }}</p>
+      }
+      <div class="detail__buy">
+        <label class="detail__qty">
+          Cantidad
+          <input type="number" name="qty" min="1" [(ngModel)]="quantity" />
+        </label>
+        <app-button (click)="addToCart()">Agregar al carrito</app-button>
+      </div>
+    </div>
+  </article>
+  <p><a routerLink="/products">← Volver a productos</a></p>
+} @else {
+  <app-card>
+    <p>Producto no encontrado.</p>
+    <app-button routerLink="/products">Ver productos</app-button>
+  </app-card>
+}

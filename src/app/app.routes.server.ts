@@ -5,6 +5,13 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'about', renderMode: RenderMode.Prerender },
 
+  // Storefront — client-rendered (fetch products/orders from Supabase at runtime;
+  // :slug / :id params have no build-time list, so they can't be prerendered).
+  { path: 'products', renderMode: RenderMode.Client },
+  { path: 'products/:slug', renderMode: RenderMode.Client },
+  { path: 'checkout', renderMode: RenderMode.Client },
+  { path: 'order/:id', renderMode: RenderMode.Client },
+
   // Back-office — client-rendered (CSR), behind auth.
   { path: 'admin', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },

@@ -29,5 +29,27 @@ export const PUBLIC_ROUTES: Routes = [
     loadComponent: () => import('./library/library').then((m) => m.Library),
     title: 'Librería de componentes',
   },
+  // Storefront — lazy so supabase-js stays out of the public initial bundle.
+  {
+    path: 'products',
+    loadComponent: () => import('./products/products').then((m) => m.Products),
+    title: 'Productos',
+  },
+  {
+    path: 'products/:slug',
+    loadComponent: () => import('./product-detail/product-detail').then((m) => m.ProductDetail),
+    title: 'Producto',
+  },
+  {
+    path: 'checkout',
+    loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout),
+    title: 'Finalizar compra',
+  },
+  {
+    path: 'order/:id',
+    loadComponent: () =>
+      import('./order-confirmation/order-confirmation').then((m) => m.OrderConfirmation),
+    title: 'Tu pedido',
+  },
   { path: '**', component: NotFound, title: 'Página no encontrada' },
 ];

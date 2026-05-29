@@ -3,7 +3,7 @@
 @if (cart.isEmpty()) {
   <app-card>
     <p>Tu carrito está vacío.</p>
-    <app-button (click)="addSample()">Agregar artículo de ejemplo</app-button>
+    <app-button routerLink="/products">Ver productos</app-button>
   </app-card>
 } @else {
   <app-card>
@@ -27,16 +27,42 @@
       }
     </ul>
 
+    <div class="cart__coupon">
+      @if (cart.appliedCoupon(); as coupon) {
+        <app-alert tone="success">
+          Cupón <strong>{{ coupon.code }}</strong> aplicado.
+          <app-button variant="ghost" (click)="removeCoupon()">Quitar</app-button>
+        </app-alert>
+      } @else {
+        <form class="cart__coupon-form" (ngSubmit)="applyCoupon()">
+          <app-form-field label="¿Tienes un cupón?" [error]="couponError()">
+            <input name="coupon" [(ngModel)]="couponCode" autocomplete="off" />
+          </app-form-field>
+          <app-button type="submit" variant="secondary" [disabled]="applying()">Aplicar</app-button>
+        </form>
+      }
+    </div>
+
     <div class="cart__summary">
-      <span>Subtotal</span>
-      <strong>{{ money(cart.subtotal()) }}</strong>
+      <div class="cart__row">
+        <span>Subtotal</span>
+        <span>{{ money(cart.subtotal()) }}</span>
+      </div>
+      @if (cart.discount() > 0) {
+        <div class="cart__row">
+          <span>Descuento</span>
+          <span>−{{ money(cart.discount()) }}</span>
+        </div>
+      }
+      <div class="cart__row cart__row--total">
+        <span>Total</span>
+        <strong>{{ money(cart.total()) }}</strong>
+      </div>
     </div>
 
     <div class="cart__actions">
       <app-button variant="secondary" (click)="cart.clear()">Vaciar</app-button>
-      <app-button (click)="addSample()">Agregar otro (demo)</app-button>
-      <!-- TODO: wire checkout to a place_order RPC — see the `stores` skill. -->
-      <app-button [disabled]="true">Pagar (pendiente)</app-button>
+      <app-button [disabled]="cart.isEmpty()" (click)="checkout()">Finalizar compra</app-button>
     </div>
   </app-card>
 }

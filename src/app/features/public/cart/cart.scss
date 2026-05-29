@@ -38,12 +38,33 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.cart__coupon {
+  margin-bottom: var(--space-6);
+}
+
+.cart__coupon-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
 .cart__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.cart__row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+}
+
+.cart__row--total {
   font-size: var(--font-size-lg);
-  margin-bottom: var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-2);
 }
 
 .cart__actions {

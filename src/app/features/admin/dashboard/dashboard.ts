@@ -1,37 +1,37 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
+import { MatCardModule } from '@angular/material/card';
 
-import { MediaPickerDialog, type MediaPickerResult } from '../media/media-picker-dialog';
+import { formatMoney } from '../../../core/format/money';
+import { DashboardService, type DashboardStats } from '../../../core/reports/dashboard.service';
 
+/** Admin landing: headline commerce stats from admin_dashboard_stats. */
 @Component({
   selector: 'app-admin-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule],
-  template: `
-    <h1>Panel</h1>
-    <p>
-      <button mat-flat-button type="button" (click)="pickMedia()">Seleccionar imagen</button>
-    </p>
-    @if (picked(); as p) {
-      <p>
-        Seleccionado: <code>{{ p.path }}</code>
-      </p>
-    }
-  `,
+  imports: [MatCardModule],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  private readonly dialog = inject(MatDialog);
+  private readonly dashboard = inject(DashboardService);
 
-  protected readonly picked = signal<{ url: string; path: string; name: string } | null>(null);
+  protected readonly stats = signal<DashboardStats | null>(null);
+  protected readonly loading = signal(true);
 
-  protected pickMedia(): void {
-    const ref = this.dialog.open<MediaPickerDialog, undefined, MediaPickerResult>(
-      MediaPickerDialog,
-      { width: '720px', maxWidth: '95vw' },
-    );
-    ref.afterClosed().subscribe((result) => {
-      if (result) this.picked.set(result);
-    });
+  constructor() {
+    void this.load();
+  }
+
+  protected money(amount: number): string {
+    return formatMoney(amount);
+  }
+
+  private async load(): Promise<void> {
+    this.loading.set(true);
+    try {
+      this.stats.set(await this.dashboard.getStats());
+    } finally {
+      this.loading.set(false);
+    }
   }
 }

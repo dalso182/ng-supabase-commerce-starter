@@ -1,0 +1,46 @@
+<h1>Panel</h1>
+
+@if (stats(); as s) {
+  <div class="stats">
+    <mat-card class="stat">
+      <div class="stat__value">{{ s.total_orders }}</div>
+      <div class="stat__label">Pedidos</div>
+    </mat-card>
+    <mat-card class="stat">
+      <div class="stat__value">{{ money(s.total_sales) }}</div>
+      <div class="stat__label">Ventas</div>
+    </mat-card>
+    <mat-card class="stat">
+      <div class="stat__value">{{ s.total_customers }}</div>
+      <div class="stat__label">Clientes</div>
+    </mat-card>
+    <mat-card class="stat">
+      <div class="stat__value">{{ s.pending_orders }}</div>
+      <div class="stat__label">Pendientes</div>
+    </mat-card>
+  </div>
+
+  @if (s.series.length > 0) {
+    <mat-card class="series">
+      <h2>Últimos 30 días</h2>
+      <table class="series__table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Pedidos</th>
+            <th>Ventas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of s.series; track row.d) {
+            <tr>
+              <td>{{ row.d }}</td>
+              <td>{{ row.orders }}</td>
+              <td>{{ money(row.sales) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card>
+  }
+}
