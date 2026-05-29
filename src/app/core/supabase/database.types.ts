@@ -1,10 +1,11 @@
 // Supabase schema types.
 //
-// Hand-written to mirror `supabase/migrations/0001_foundation.sql` so the typed
-// client works out of the box. Once your schema grows, REGENERATE this file from
-// the live database (it will overwrite everything below):
-//   npm run db:types         # uses the linked project (supabase link --project-ref <ref>)
-// or: supabase gen types typescript --local > src/app/core/supabase/database.types.ts
+// Hand-written for `profiles` only (the base table). The COMMERCE tables and
+// RPCs (products, orders, coupons, …) are reached through `SupabaseService.db`
+// (an untyped handle) until you link a project and regenerate this file:
+//   npm run db:types      # supabase gen types typescript --linked
+// After regenerating, the generated Database covers every table/RPC and you can
+// switch the commerce services from `db` back to `client` for full type-safety.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 

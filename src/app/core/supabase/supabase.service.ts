@@ -23,4 +23,13 @@ export class SupabaseService {
       environment.supabaseAnonKey,
     ));
   }
+
+  /**
+   * Untyped client for the COMMERCE tables/RPCs that aren't in database.types.ts
+   * yet. After you run `npm run db:types`, the generated Database covers them and
+   * you can switch the commerce services from `db` back to `client` for full typing.
+   */
+  get db(): SupabaseClient {
+    return this.client as unknown as SupabaseClient;
+  }
 }

@@ -42,8 +42,8 @@ component SCSS can `@use 'tokens' as t;`.
 ## Directory map
 
 ```
-src/app/core/      # singletons: supabase, auth (+guards), cart, seo, overlay (toast/dialog),
-                   #   storage, media, config, format, errors
+src/app/core/      # singletons: supabase, auth (+guards), cart, catalog, orders, reports,
+                   #   settings, seo, overlay (toast/dialog), storage, media, config, format, errors
 src/app/shared/    # ui/ (button, form-field, alert, card, spinner, file-upload) + validators/
 src/app/layouts/   # public-layout (custom, auth-aware navbar), admin-layout (Material)
 src/app/features/  # public/ (home, about, cart, account, login, library, not-found) +
@@ -55,11 +55,17 @@ scripts/           # deploy.mjs, upload-endpoints.mjs (SFTP)
 proxy.conf.mjs     # dev-server /media proxy
 ```
 
-Building blocks (styled minimally, theme at handoff): `CartService` (signal cart) + `formatMoney`,
+Building blocks (styled minimally, theme at handoff): `CartService` (dual-backend cart) + `formatMoney`,
 `SeoService`, `ToastService` + `DialogService` (CDK, public-safe) + a global `ErrorHandler`,
 `SupabaseStorageService`, `PresenceService`, `ConfigService`, `shared/validators`, the admin media
 picker (PHP-backed), and the `/library` component gallery. The storefront navbar is auth-aware
 (cart count, account/admin/login/logout), so the public bundle includes Supabase auth.
+
+A generic **commerce data layer** also ships: catalog/cart/coupons/orders/shipping/reports schema +
+RLS + RPCs (`place_order`, `validate_coupon`, …) in `supabase/migrations/0003–0008`, with typed
+services under `core/{catalog,orders,reports,settings}` and a dual-backend `CartService`. These
+services use the untyped `SupabaseService.db` handle until `npm run db:types` is run. The
+storefront/admin commerce UI is per-store — see the `stores` skill.
 
 ## Commands
 
@@ -72,7 +78,7 @@ picker (PHP-backed), and the `/library` component gallery. The storefront navbar
 - **database** — Supabase data layer: migrations, RLS + `is_admin()`, type regen, Edge Functions.
 - **deploy** — static build + SFTP deploy, env tiers, `.htaccess` SPA fallback, PHP media endpoints.
 - **theme** — design tokens, applying a brand handoff, fonts, admin Material theme, `/library`.
-- **stores** — e-commerce: cart, catalog table, `place_order` RPC / checkout, product images, money, admin CRUD.
+- **stores** — e-commerce data layer (catalog, cart, coupons, orders, shipping, reports) + services; storefront/admin UI per store.
 - **commit-and-document** — wrap-up: refresh docs + clean, targeted commit.
 
 > Optional Claude config templates live at `.mcp.json.example` and

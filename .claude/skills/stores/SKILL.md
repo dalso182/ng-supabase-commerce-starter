@@ -1,162 +1,90 @@
 ---
 name: stores
-description: Use when building storefront / e-commerce features on this starter — a products/catalog table + service, the shopping cart, checkout / order placement (a place_order RPC), product images via the media picker, pricing / money formatting, or admin product CRUD. Reach for it whenever the task involves products, cart, prices, orders, or storefront commerce.
+description: Use when building storefront / e-commerce features on this template — products/catalog, the shopping cart, coupons, checkout / order placement (the place_order RPC), shipping methods, static pages, admin dashboards/reports, product images via the media picker, pricing / money formatting, or admin commerce CRUD. Reach for it whenever the task involves products, cart, coupons, prices, orders, or storefront commerce.
 ---
 
 # stores
 
-This starter is a brand-free base for building stores. It ships the reusable commerce plumbing;
-you add the catalog + checkout per store. Already here:
+This template ships a complete, generic **commerce data layer** — schema + RLS + RPCs + typed
+services. What's NOT here yet: the storefront pages, the checkout UI, and the admin CRUD screens.
+You build the UI; the plumbing is done.
 
-- **Cart** — `core/cart/cart.service.ts` (`CartService`): signal state, localStorage-persisted,
-  anonymous-friendly (no Supabase coupling). API: `add(item, qty?)`, `setQuantity(id, qty)`,
-  `remove(id)`, `clear()`, `openCart/closeCart/toggleCart`; signals `items`, `itemCount`,
-  `subtotal`, `isEmpty`, `open`. `CartItem = { id, name, price, quantity, imageUrl?, meta? }`.
-- **Cart page** — `features/public/cart/` at `/cart` (has a demo "add sample" button — remove it
-  once a real catalog feeds the cart).
-- **Auth** — `AuthService` + `adminGuard` / `customerGuard` + `ProfilesService`. The navbar is
-  auth-aware (cart count; Cuenta / Admin / Salir vs Iniciar sesión); `/account` uses `customerGuard`.
-- **Money** — `core/format/money.ts` `formatMoney(amount, { currency, locale })`. Prices are major
-  units (e.g. 9.99) — be consistent (or store integer cents and divide before formatting).
-- **Media** — the admin media picker (`features/admin/media/`) + PHP endpoints (`server/`) for
-  product images; store the picked relative `/media/...` URL on the product.
+> **Untyped DB handle.** The commerce tables/RPCs aren't in `database.types.ts` yet, so the
+> commerce services reach Supabase through `SupabaseService.db` (an untyped client) instead of
+> `.client`. After you link a project and run `npm run db:types`, the generated `Database` covers
+> every table/RPC — switch those call sites back to `.client` for full type-safety, or leave them.
 
-## 1. Catalog (products)
+## Schema (migrations 0003–0008)
 
-Add a migration (see the `database` skill), e.g. `supabase/migrations/0003_products.sql`:
+Applied with `npm run db:push`. Every table has RLS; catalog-ish tables soft-delete via
+`deleted_at`; money is `numeric(12,2)` major units; storefront views are `security_invoker = on`.
 
-```sql
-create table public.products (
-  id uuid primary key default gen_random_uuid(),
-  slug text unique not null,
-  name text not null,
-  description text,
-  price numeric(12,2) not null,   -- major units (or integer cents — pick one)
-  image_url text,                 -- relative /media/... path from the media picker
-  stock integer not null default 0,
-  active boolean not null default true,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-alter table public.products enable row level security;
-create policy products_public_read on public.products
-  for select to anon, authenticated using (active = true);
-create policy products_admin_all on public.products
-  for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create trigger products_set_updated_at
-  before update on public.products
-  for each row execute function public.tg_set_updated_at();
-```
+| Migration         | Tables                                                   | RPCs                                                                        |
+| ----------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `0003_catalog`    | `categories`, `products` (+ `products_search` view)      | `search_products(q, category, on_sale_only, sort, limit_n, offset_n)`       |
+| `0004_cart`       | `cart_items` (PK user+product), `carts` (applied coupon) | —                                                                           |
+| `0005_coupons`    | `coupons`, `coupon_redemptions`                          | `validate_coupon(code, subtotal)`, `calculate_coupon_discount`, `get_my_applied_coupon()` |
+| `0006_store_config` | `shipping_methods`, `app_settings` (singleton), `static_pages` | —                                                                     |
+| `0007_orders`     | `orders`, `order_items`                                  | `place_order(p_input jsonb)`, `cancel_order(id)`, `get_guest_order(id, email)` |
+| `0008_admin_reports` | —                                                     | `admin_dashboard_stats()`, `admin_customers(search, limit, offset)`         |
 
-`npm run db:push` then `npm run db:types` (the `products` row type flows into the typed client).
-Add a `CatalogService` in `core/catalog/`:
+RLS shape: **public-read** sellable/published rows (products gated to `active AND stock>0 AND
+price>0`) + **admin-all** (`is_admin()`). Orders/cart are **self-only**; coupons are admin-only
+(customers reach them through the RPCs). Order rows **snapshot** product/coupon/shipping data so
+history survives later edits. Guest checkout works (nullable `user_id` + `customer_email`).
 
-```ts
-@Injectable({ providedIn: 'root' })
-export class CatalogService {
-  private readonly supabase = inject(SupabaseService);
-  async list() {
-    const { data, error } = await this.supabase.client
-      .from('products').select('*').eq('active', true).order('name');
-    if (error) throw error;
-    return data;
-  }
-  async bySlug(slug: string) {
-    const { data, error } = await this.supabase.client
-      .from('products').select('*').eq('slug', slug).maybeSingle();
-    if (error) throw error;
-    return data;
-  }
-}
-```
+## Services (`src/app/core/`)
 
-Build product list/detail pages under `features/public/`; "add to cart" calls
-`cart.add({ id: p.id, name: p.name, price: p.price, imageUrl: p.image_url })`.
+- `catalog/products.service.ts` — `CatalogService`: `search(params)` (storefront, RLS-scoped via
+  `search_products`), `getBySlug`/`get`, admin `listAdmin`/`create`/`update`/`setActive`/
+  `setFeatured`/`slugInUse`.
+- `catalog/categories.service.ts` — `list(activeOnly?)`, `create`, `update`, `setActive`.
+- `catalog/coupons.service.ts` (+ `coupon-errors.ts`) — admin CRUD, soft-delete/restore,
+  `existsByCode`; `couponErrorMessage(code, gap?)` maps `validate_coupon` errors to Spanish copy.
+- `catalog/shipping-methods.service.ts`, `catalog/static-pages.service.ts`,
+  `settings/app-settings.service.ts` — list/get/CRUD (+ soft-delete/restore where applicable).
+- `orders/orders.service.ts` — `OrdersService`: `placeOrder(input)`, `getMyOrders`/`getMyOrder`,
+  `getGuestOrder`, admin `getAdminOrders`/`getStatusCounts`/`cancelOrder`/`updateStatus`.
+- `reports/dashboard.service.ts`, `reports/customers.service.ts` — admin reporting RPC wrappers
+  (graceful-degrade on error).
+- **`core/cart/cart.service.ts`** — `CartService`, now **dual-backend**: anonymous cart in
+  localStorage; on sign-in it merges into `cart_items` + hydrates from the DB (an `effect` on
+  `AuthService.currentUser()`), browser-guarded for SSR. Adds `applyCoupon(code)` / `removeCoupon()`
+  (via `validate_coupon` + `carts`) and `discount`/`total` computed signals on top of the existing
+  `items`/`itemCount`/`subtotal`. The view API is unchanged for components.
 
-## 2. Checkout (orders)
+Types: view-models + row shapes in `core/catalog/commerce.types.ts` (`Product`, `Order`, `Coupon`,
+`PlaceOrderInput`, `PlaceOrderResult`, `AppliedCoupon`, `OrderStatus`, …).
 
-Do checkout in ONE transactional Postgres function so stock can't oversell and prices can't be
-spoofed. Migration sketch:
+## `place_order` (the checkout RPC)
 
-```sql
-create table public.orders (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id),
-  email text not null,
-  total numeric(12,2) not null,
-  status text not null default 'pending',
-  created_at timestamptz not null default now()
-);
-create table public.order_items (
-  order_id uuid references public.orders(id) on delete cascade,
-  product_id uuid references public.products(id),
-  name text not null, unit_price numeric(12,2) not null, quantity int not null
-);
--- RLS: buyers read their own orders (user_id = auth.uid()); admins read all (is_admin()).
+Input: `PlaceOrderInput` — `{ buyer:{email,name?,phone?,address?}, items:[{product_id,quantity}],
+shipping_method_id?, coupon_code?, payment_method?, notes? }`. Returns
+`{ ok:true, order_id, total } | { ok:false, error }`.
 
-create or replace function public.place_order(p_email text, p_items jsonb)
-returns uuid language plpgsql security definer set search_path = public as $$
-declare v_order uuid; v_total numeric(12,2) := 0; v_item jsonb; v_price numeric; v_stock int;
-begin
-  insert into public.orders (user_id, email, total) values (auth.uid(), p_email, 0)
-    returning id into v_order;
-  for v_item in select * from jsonb_array_elements(p_items) loop
-    select price, stock into v_price, v_stock from public.products
-      where id = (v_item->>'product_id')::uuid for update;          -- lock the row
-    if v_stock is null or v_stock < (v_item->>'quantity')::int then
-      raise exception 'OUT_OF_STOCK';
-    end if;
-    update public.products set stock = stock - (v_item->>'quantity')::int
-      where id = (v_item->>'product_id')::uuid;
-    insert into public.order_items (order_id, product_id, name, unit_price, quantity)
-      select v_order, id, name, price, (v_item->>'quantity')::int
-      from public.products where id = (v_item->>'product_id')::uuid;
-    v_total := v_total + v_price * (v_item->>'quantity')::int;
-  end loop;
-  update public.orders set total = v_total where id = v_order;
-  return v_order;
-end; $$;
-```
+It is `SECURITY DEFINER` and atomic: validates buyer/shipping, **locks each product `FOR UPDATE`
+in ascending id order** (deadlock-safe), verifies active + priced + in-stock, snapshots line items,
+decrements stock, validates + caps the coupon (per-user redemption cap), records the redemption,
+recomputes `subtotal/discount/total` **server-side** (client amounts are display-only), clears the
+signed-in user's server cart, and rolls everything back on any error. Call it from
+`OrdersService.placeOrder`; on `ok` route to a confirmation page and `cart.clear()`.
 
-Client `CheckoutService`:
+## What's left to build (UI passes)
 
-```ts
-async placeOrder(email: string, items: CartItem[]): Promise<string> {
-  const payload = items.map((i) => ({ product_id: i.id, quantity: i.quantity }));
-  const { data, error } = await this.supabase.client
-    .rpc('place_order', { p_email: email, p_items: payload });
-  if (error) throw error;          // map 'OUT_OF_STOCK' to a friendly toast
-  return data as string;           // new order id
-}
-```
+1. **Storefront** under `features/public/`: product list/detail (`CatalogService.search` /
+   `getBySlug`), a coupon field on the cart (`cart.applyCoupon`), a checkout form → `placeOrder`,
+   and an order-confirmation page (`getGuestOrder` for guests). Wire the cart page's "Pagar
+   (pendiente)" button; remove the demo "add sample" button.
+2. **Admin** under `features/admin/` (Material is fine here): product/category/coupon/shipping/
+   static-page CRUD (use the media picker for `image_url`), an orders queue (`getAdminOrders`,
+   `updateStatus`, `cancelOrder`), and dashboard widgets (`DashboardService`, `CustomersService`).
+3. **Order emails** (optional): an Edge Function fired on order-placed (pg_net + vault) — adapt
+   `supabase/functions/example-notify` and the notify block in `0001_foundation.sql` (`database` skill).
 
-Wire the cart page's "Pagar (pendiente)" button to it; on success `cart.clear()` and route to a
-confirmation page. **The DB recomputes prices/totals — the client total is display-only.**
+## Conventions when extending
 
-## 3. Order notifications (optional)
-
-Email on order-placed via an Edge Function fired by a trigger (pg_net + vault) — adapt
-`supabase/functions/example-notify` and the commented notify block in `0001_foundation.sql`
-(`database` skill).
-
-## 4. Admin product CRUD
-
-Build admin screens under `features/admin/` (Material is fine there; it's the admin surface).
-Use the media picker (`MediaPickerDialog` — the dashboard's "Seleccionar imagen" button shows how)
-to attach `image_url`s. `/admin` is already `adminGuard`'d.
-
-## 5. Cart that follows the user (optional)
-
-The cart is local by default. To persist per user, add a `cart_items` table and, in `CartService`,
-sync `items()` to it on `AuthService.currentUser()` change (an `effect`), merging the anonymous
-cart into the DB cart on sign-in and keeping localStorage as the signed-out fallback.
-
-## Launch-a-store checklist
-
-1. README "Supabase setup checklist" — link, `db:push`, `db:types`, grant admin role.
-2. Add the `products` migration + `CatalogService`; `db:push` + `db:types`.
-3. Build product list/detail pages; wire `cart.add(...)`.
-4. Add `orders` + `place_order` migration + `CheckoutService`; wire the cart "Pagar" button.
-5. Build admin product CRUD (media picker for images).
-6. Set `formatMoney` defaults (currency/locale); remove the cart demo button.
-7. Apply your brand (`theme` skill + verify at `/library`).
+- New schema → a migration (see the `database` skill), then `npm run db:push` + `db:types`.
+- Keep prices/stock authoritative in the DB; never trust client totals.
+- Storefront reads only sellable rows (RLS handles it); admin reads go through the admin-all policy.
+- Money: `core/format/money.ts` `formatMoney(amount, { currency, locale })` — set the defaults once.
+- Apply your brand via the `theme` skill; verify components at `/library`.

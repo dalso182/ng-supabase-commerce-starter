@@ -67,8 +67,12 @@ npm start            # → http://localhost:4244/
 src/app/
   core/
     auth/        # auth.service.ts, admin.guard.ts, customer.guard.ts, profiles.service.ts
-    supabase/    # supabase.service.ts (single typed client), database.types.ts
-    cart/        # cart.service.ts (signal cart, localStorage-persisted)
+    supabase/    # supabase.service.ts (typed client + untyped `db` handle), database.types.ts
+    catalog/     # products / categories / coupons / shipping / static-pages services + commerce.types.ts
+    cart/        # cart.service.ts (dual-backend: localStorage + Supabase cart_items, coupons)
+    orders/      # orders.service.ts (place_order checkout, order history, admin queue)
+    reports/     # dashboard.service.ts + customers.service.ts (admin reporting RPCs)
+    settings/    # app-settings.service.ts (singleton site settings)
     storage/     # local-storage.service.ts (SSR-safe), supabase-storage.service.ts (uploads)
     seo/         # seo.service.ts (title/meta/canonical/OG per route)
     overlay/     # toast.service.ts + dialog.service.ts (CDK; public-safe)
@@ -86,7 +90,7 @@ src/app/
   styles/        # design tokens + global SCSS
   app.routes.server.ts   # prerender / client render modes
 server/          # PHP media endpoints (list/upload/create-folder + admin gate)
-supabase/        # config.toml, migrations/, functions/ (Deno + _shared/)
+supabase/        # config.toml, migrations/ (0001 foundation + 0003–0008 commerce), functions/
 scripts/         # deploy.mjs, upload-endpoints.mjs (SFTP)
 proxy.conf.mjs   # dev-server /media proxy
 .claude/skills/  # database, deploy, theme, stores, commit-and-document
@@ -118,9 +122,10 @@ Wired and ready (styled minimally — theme them at design handoff):
   (browse folders, upload, create folders) for self-hosted media on Apache hosting. The admin
   dashboard has a demo "Seleccionar imagen" button.
 - **Realtime** — `PresenceService` (a "who's online" example over Supabase Channels).
-- **Commerce** — `CartService` (signal cart, localStorage-persisted, anonymous-friendly) + a
-  `/cart` page, plus `formatMoney` for prices. Add a catalog + `place_order` checkout per store —
-  see the **`stores`** skill.
+- **Commerce** — a complete generic **data layer**: catalog/cart/coupons/orders/shipping schema +
+  RLS + RPCs (`place_order`, `validate_coupon`, …) and typed services (`CatalogService`,
+  `OrdersService`, dual-backend `CartService`, admin reporting), plus `formatMoney`. The storefront
+  + admin UI is per store — see the **`stores`** skill.
 - **Config / forms** — `ConfigService` (+ app-initializer hook) and `shared/validators/`.
 
 ## Supabase
@@ -145,8 +150,11 @@ Get the app talking to a real Supabase project:
       key into `src/environments/environment.ts` (prod) and `environment.development.ts` (dev).
       These are browser-safe.
 - [ ] **Link the CLI**: `npx supabase link --project-ref <ref>`.
-- [ ] **Apply the schema**: `npm run db:push` (creates `profiles`, `is_admin()`, RLS, triggers).
-- [ ] **Regenerate types**: `npm run db:types` → `src/app/core/supabase/database.types.ts`.
+- [ ] **Apply the schema**: `npm run db:push` — `0001` foundation (`profiles`, `is_admin()`, RLS,
+      triggers) + `0003–0008` commerce (catalog, cart, coupons, orders, shipping, reports).
+- [ ] **Regenerate types**: `npm run db:types` → `src/app/core/supabase/database.types.ts`. This
+      covers the commerce tables/RPCs, so the commerce services can switch from the untyped
+      `SupabaseService.db` handle back to `.client` for full type-safety.
 - [ ] **Configure Auth** — Authentication → URL Configuration: set the **Site URL** (and add
       `http://localhost:4244` for local dev). Enable the **Email** provider; for **Google**, add
       OAuth credentials under Providers.
@@ -197,11 +205,11 @@ server, copy `.mcp.json.example` → `.mcp.json` and `.claude/settings.example.j
 
 ## Building a store
 
-This base ships the commerce plumbing (cart, auth, media manager, admin shell); you add the
-catalog + checkout per store. The **`stores`** skill is the step-by-step guide —
-`products` table + RLS, a `CatalogService`, wiring `CartService`, a transactional `place_order`
-RPC + `CheckoutService`, product images via the media picker, money formatting, and admin CRUD —
-ending in a "launch-a-store" checklist.
+This base ships the full commerce **data layer** — catalog, cart, coupons, orders, shipping, and
+admin-reporting schema + RLS + RPCs (`place_order`, `validate_coupon`, …) with typed services and a
+dual-backend `CartService`. What's left per store is the **UI**: storefront product/checkout pages
+and admin CRUD screens. The **`stores`** skill maps every table, RPC, and service and lists the
+remaining UI passes.
 
 ## Use as a template
 
