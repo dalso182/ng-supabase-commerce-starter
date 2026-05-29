@@ -1,0 +1,45 @@
+<h1>Configuración</h1>
+
+@if (loading()) {
+  <p>Cargando…</p>
+} @else {
+  <form class="settings" [formGroup]="form" (ngSubmit)="save()">
+    <section class="settings__group">
+      <h2>Tienda</h2>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de la tienda</mat-label>
+        <input matInput formControlName="store_name" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Correo de contacto</mat-label>
+        <input matInput type="email" formControlName="contact_email" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Correos para avisos de pedidos (separados por coma)</mat-label>
+        <input matInput formControlName="order_notification_recipients" />
+      </mat-form-field>
+    </section>
+
+    <section class="settings__group">
+      <h2>Mantenimiento</h2>
+      <mat-slide-toggle formControlName="maintenance_mode">Modo mantenimiento</mat-slide-toggle>
+      <mat-form-field appearance="outline">
+        <mat-label>Mensaje de mantenimiento</mat-label>
+        <textarea matInput formControlName="maintenance_message" rows="2"></textarea>
+      </mat-form-field>
+    </section>
+
+    <section class="settings__group">
+      <h2>Recompensas</h2>
+      <mat-slide-toggle formControlName="loyalty_enabled">Activar recompensas</mat-slide-toggle>
+      <mat-form-field appearance="outline">
+        <mat-label>Monto de compra por punto</mat-label>
+        <input matInput type="number" formControlName="loyalty_units_per_point" min="1" />
+      </mat-form-field>
+    </section>
+
+    <div>
+      <button mat-flat-button type="submit" [disabled]="saving()">Guardar</button>
+    </div>
+  </form>
+}

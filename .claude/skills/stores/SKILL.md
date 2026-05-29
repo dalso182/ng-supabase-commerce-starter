@@ -14,7 +14,7 @@ starting point — customize/extend it per store, then theme it (`theme` skill).
 > `.client`. After you link a project and run `npm run db:types`, the generated `Database` covers
 > every table/RPC — switch those call sites back to `.client` for full type-safety, or leave them.
 
-## Schema (migrations 0003–0008)
+## Schema (migrations 0003–0010)
 
 Applied with `npm run db:push`. Every table has RLS; catalog-ish tables soft-delete via
 `deleted_at`; money is `numeric(12,2)` major units; storefront views are `security_invoker = on`.
@@ -27,6 +27,8 @@ Applied with `npm run db:push`. Every table has RLS; catalog-ish tables soft-del
 | `0006_store_config` | `shipping_methods`, `app_settings` (singleton), `static_pages` | —                                                                     |
 | `0007_orders`     | `orders`, `order_items`                                  | `place_order(p_input jsonb)`, `cancel_order(id)`, `get_guest_order(id, email)` |
 | `0008_admin_reports` | —                                                     | `admin_dashboard_stats()`, `admin_customers(search, limit, offset)`         |
+| `0009_store_settings` | `app_settings` columns added: `store_name`, `contact_email`, `order_notification_recipients` | — |
+| `0010_loyalty`    | `loyalty_transactions` (ledger)                          | `my_loyalty_balance()`, `admin_loyalty_report(search, limit, offset)`, `award_or_reverse_loyalty_points` trigger on orders |
 
 RLS shape: **public-read** sellable/published rows (products gated to `active AND stock>0 AND
 price>0`) + **admin-all** (`is_admin()`). Orders/cart are **self-only**; coupons are admin-only
@@ -41,12 +43,17 @@ history survives later edits. Guest checkout works (nullable `user_id` + `custom
 - `catalog/categories.service.ts` — `list(activeOnly?)`, `create`, `update`, `setActive`.
 - `catalog/coupons.service.ts` (+ `coupon-errors.ts`) — admin CRUD, soft-delete/restore,
   `existsByCode`; `couponErrorMessage(code, gap?)` maps `validate_coupon` errors to Spanish copy.
-- `catalog/shipping-methods.service.ts`, `catalog/static-pages.service.ts`,
-  `settings/app-settings.service.ts` — list/get/CRUD (+ soft-delete/restore where applicable).
+- `catalog/shipping-methods.service.ts`, `catalog/static-pages.service.ts` — list/get/CRUD
+  (+ soft-delete/restore).
+- `settings/app-settings.service.ts` — `get()` (fresh read), `load(maxAgeMs)` (TTL-cached),
+  `getMaintenance()` (flagged for the maintenance guard), `update(patch)`. Fields: maintenance mode
+  + message, loyalty config, store identity, order-notify emails.
 - `orders/orders.service.ts` — `OrdersService`: `placeOrder(input)`, `getMyOrders`/`getMyOrder`,
   `getGuestOrder`, admin `getAdminOrders`/`getStatusCounts`/`cancelOrder`/`updateStatus`.
-- `reports/dashboard.service.ts`, `reports/customers.service.ts` — admin reporting RPC wrappers
-  (graceful-degrade on error).
+- `reports/dashboard.service.ts`, `reports/customers.service.ts`, `reports/loyalty-report.service.ts`
+  — admin reporting RPC wrappers (graceful-degrade on error).
+- `loyalty/loyalty.service.ts` — `getMyBalance()`, `getMyHistory(limit)` (customer-facing reads,
+  RLS-scoped). Points are earned/reversed automatically by the DB trigger on order status changes.
 - **`core/cart/cart.service.ts`** — `CartService`, now **dual-backend**: anonymous cart in
   localStorage; on sign-in it merges into `cart_items` + hydrates from the DB (an `effect` on
   `AuthService.currentUser()`), browser-guarded for SSR. Adds `applyCoupon(code)` / `removeCoupon()`
@@ -79,18 +86,32 @@ via `cart.applyCoupon` + discount/total), `checkout/` (buyer + shipping form →
 
 **Admin** (`features/admin/`, Material): `dashboard/` (stat cards from `DashboardService`),
 `products/` (MatTable list + active/featured toggles + a `product-editor-dialog` reusing the media
-picker for `image_url`), `orders/` (status-filter queue → `updateStatus` / `cancelOrder`).
+picker for `image_url`), `orders/` (status-filter queue → `updateStatus` / `cancelOrder`),
+`loyalty/` (read-only ledger search/pagination), `settings/` (store identity, maintenance mode +
+message, loyalty enabled + earn-rate, order-notify emails). Maintenance is enforced: a
+`maintenanceGuard` redirects non-admin visitors to a `/maintenance` splash if the flag is on;
+admins always bypass.
 
 > **Dev shortcut — revert before shipping.** `admin.routes.ts` currently has **no `adminGuard`** and
 > the navbar shows the Admin link to everyone (both marked `TODO(auth)`). The data layer is still
 > protected (admin RPCs/RLS require `is_admin()`), so a non-admin who reaches `/admin` just sees
 > empty/errored data. Restore the guard + the `isAdmin()` nav gate for production.
 
+## Rewards (generic awarding; spending is store-specific)
+
+Points are earned when a signed-in customer's order transitions to `paid` (amount = `floor(subtotal
+- discount) / earn_rate`, configurable). A SECURITY DEFINER trigger on the `orders` table manages
+the ledger (`loyalty_transactions`) atomically, with idempotency guards (no duplicate earns/reversals).
+Guests and closed orders are skipped. An admin can view the full ledger in `/admin/loyalty`.
+
+**Store-specific** (not here): spending points (redemptions, discounts, a "use points" button), a
+customer balance display, any gamification/tiers.
+
 ## Still to build (the "full" pass)
-Admin CRUD for categories / coupons / shipping / static-pages, the settings form, account order
-history, dashboard charts, payment integration, and **order emails** — an Edge Function fired on
-order-placed (adapt `supabase/functions/example-notify` + the notify block in
-`0001_foundation.sql`; see the `database` skill).
+Admin CRUD for categories / coupons / shipping / static-pages, account order history, dashboard
+charts, payment integration, customer-facing rewards balance + redemption UI, and **order emails**
+— an Edge Function fired on order-placed (adapt `supabase/functions/example-notify` + the notify
+block in `0001_foundation.sql`; see the `database` skill).
 
 ## Conventions when extending
 

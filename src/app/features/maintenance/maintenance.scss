@@ -1,0 +1,21 @@
+.maintenance {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+  background: var(--color-bg);
+}
+
+.maintenance__box {
+  max-width: 32rem;
+  text-align: center;
+}
+
+.maintenance__box h1 {
+  margin-bottom: var(--space-4);
+}
+
+.maintenance__box p {
+  color: var(--color-text-muted);
+  line-height: var(--line-height-base);
+}

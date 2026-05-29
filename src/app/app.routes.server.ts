@@ -12,6 +12,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'checkout', renderMode: RenderMode.Client },
   { path: 'order/:id', renderMode: RenderMode.Client },
 
+  // Maintenance splash — client-rendered (reads live settings).
+  { path: 'maintenance', renderMode: RenderMode.Client },
+
   // Back-office — client-rendered (CSR), behind auth.
   { path: 'admin', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },

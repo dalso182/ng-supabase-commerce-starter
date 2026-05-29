@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { Dashboard } from './dashboard/dashboard';
+import { AdminLoyalty } from './loyalty/admin-loyalty';
 import { AdminOrders } from './orders/admin-orders';
 import { AdminProducts } from './products/admin-products';
 import { Settings } from './settings/settings';
@@ -17,6 +18,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: '', component: Dashboard, title: 'Panel' },
       { path: 'products', component: AdminProducts, title: 'Productos' },
       { path: 'orders', component: AdminOrders, title: 'Pedidos' },
+      { path: 'loyalty', component: AdminLoyalty, title: 'Recompensas' },
       { path: 'settings', component: Settings, title: 'Configuración' },
     ],
   },

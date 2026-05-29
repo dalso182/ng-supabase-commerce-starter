@@ -1,0 +1,22 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.search {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.table {
+  width: 100%;
+}
+
+.error {
+  color: var(--color-danger);
+}

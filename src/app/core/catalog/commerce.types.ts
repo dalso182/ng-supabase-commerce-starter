@@ -121,9 +121,34 @@ export interface AppSettings {
   id: boolean;
   maintenance_mode: boolean;
   maintenance_message: string | null;
+  loyalty_enabled: boolean;
+  loyalty_units_per_point: number;
+  order_notification_recipients: string | null;
+  store_name: string | null;
+  contact_email: string | null;
   updated_at: string;
 }
 export type AppSettingsUpdate = Partial<AppSettings>;
+
+export type LoyaltyTransactionKind = 'earn' | 'reversal' | 'adjust';
+
+/** A loyalty ledger row (earn / reversal / adjust). */
+export interface LoyaltyTransaction {
+  id: string;
+  user_id: string;
+  order_id: string | null;
+  amount: number;
+  kind: LoyaltyTransactionKind;
+  description: string | null;
+  created_at: string;
+}
+
+/** A row from the admin_loyalty_report RPC (ledger + customer identity). */
+export interface AdminLoyaltyRow extends LoyaltyTransaction {
+  customer_name: string | null;
+  customer_email: string | null;
+  total_count: number;
+}
 
 /** A row from the admin_customers RPC (profile + aggregated order stats). */
 export interface AdminCustomer {

@@ -1,0 +1,21 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 36rem;
+}
+
+.settings__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings__group h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.settings mat-form-field {
+  width: 100%;
+}
