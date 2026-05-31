@@ -1,0 +1,68 @@
+<div class="coupon-editor">
+  <h2 mat-dialog-title>{{ data ? 'Editar cupón' : 'Nuevo cupón' }}</h2>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" class="coupon-editor__form">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="code" (blur)="onCodeBlur()" />
+        <mat-hint>Mayúsculas, números y guiones (mín. 3 caracteres).</mat-hint>
+        @if (form.controls.code.touched && form.controls.code.hasError('pattern')) {
+          <mat-error>Solo mayúsculas, números y guiones.</mat-error>
+        }
+        @if (codeError(); as e) {
+          <mat-error>{{ e }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="percentage">Porcentaje</mat-option>
+          <mat-option value="fixed_on_threshold">Monto fijo (con mínimo)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>
+          {{ form.controls.type.value === 'percentage' ? 'Descuento (%)' : 'Descuento (monto)' }}
+        </mat-label>
+        <input matInput type="number" formControlName="discount_value" />
+        @if (form.controls.discount_value.touched && form.controls.discount_value.hasError('max')) {
+          <mat-error>El porcentaje no puede superar 100.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Compra mínima</mat-label>
+        <input matInput type="number" formControlName="min_purchase_amount" />
+        @if (
+          form.controls.min_purchase_amount.touched &&
+          form.controls.min_purchase_amount.hasError('required')
+        ) {
+          <mat-error>Requerida para cupones de monto fijo.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Vencimiento</mat-label>
+        <input matInput type="date" formControlName="expires_at" />
+        <mat-hint>Dejar vacío para no vencer.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Usos por cliente</mat-label>
+        <input matInput type="number" formControlName="max_uses_per_user" />
+      </mat-form-field>
+
+      <mat-slide-toggle formControlName="is_active">Activo</mat-slide-toggle>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="cancel()">Cancelar</button>
+    <button mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
+      Guardar
+    </button>
+  </mat-dialog-actions>
+</div>

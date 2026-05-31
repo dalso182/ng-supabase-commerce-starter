@@ -1,0 +1,104 @@
+<div class="admin-coupons">
+  <header class="admin-coupons__header">
+    <div>
+      <h1>Cupones</h1>
+      <p>Crea y administra códigos de descuento.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="create()">Nuevo cupón</button>
+  </header>
+
+  <div class="admin-coupons__toolbar">
+    <mat-form-field appearance="outline" class="admin-coupons__search">
+      <mat-label>Buscar por código</mat-label>
+      <input
+        matInput
+        [formControl]="searchControl"
+        (keyup.enter)="search()"
+        (blur)="search()"
+      />
+    </mat-form-field>
+    <mat-slide-toggle
+      [checked]="includeDeleted()"
+      (change)="toggleIncludeDeleted($event.checked)"
+    >
+      Incluir eliminados
+    </mat-slide-toggle>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error(); as e) {
+    <p class="admin-coupons__error">{{ e }}</p>
+  }
+
+  @if (!loading() && items().length === 0) {
+    <p class="admin-coupons__empty">No hay cupones todavía.</p>
+  }
+
+  @if (items().length > 0) {
+    <table mat-table [dataSource]="items()" class="admin-coupons__table">
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>Código</th>
+        <td mat-cell *matCellDef="let c">
+          <code>{{ c.code }}</code>
+          @if (c.deleted_at) {
+            <span class="admin-coupons__tag">Eliminado</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let c">{{ typeLabel(c.type) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="discount_value">
+        <th mat-header-cell *matHeaderCellDef>Descuento</th>
+        <td mat-cell *matCellDef="let c">{{ discountLabel(c) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="min_purchase_amount">
+        <th mat-header-cell *matHeaderCellDef>Compra mínima</th>
+        <td mat-cell *matCellDef="let c">{{ money(c.min_purchase_amount) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="expires_at">
+        <th mat-header-cell *matHeaderCellDef>Vence</th>
+        <td mat-cell *matCellDef="let c">{{ expiresLabel(c) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="max_uses_per_user">
+        <th mat-header-cell *matHeaderCellDef>Usos / cliente</th>
+        <td mat-cell *matCellDef="let c">{{ c.max_uses_per_user }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="is_active">
+        <th mat-header-cell *matHeaderCellDef>Activo</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-slide-toggle
+            [checked]="c.is_active"
+            [disabled]="!!c.deleted_at"
+            (change)="toggleActive(c, $event.checked)"
+          />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.deleted_at) {
+            <button mat-button (click)="restore(c)">Restaurar</button>
+          } @else {
+            <button mat-button (click)="edit(c)">Editar</button>
+            <button mat-button (click)="remove(c)">Eliminar</button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  }
+</div>

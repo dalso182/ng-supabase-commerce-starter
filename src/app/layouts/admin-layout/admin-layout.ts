@@ -45,6 +45,8 @@ export class AdminLayout {
   protected readonly navItems: readonly AdminNavItem[] = [
     { label: 'Panel', link: '/admin', exact: true },
     { label: 'Productos', link: '/admin/products', exact: false },
+    { label: 'Categorías', link: '/admin/categories', exact: false },
+    { label: 'Cupones', link: '/admin/coupons', exact: false },
     { label: 'Pedidos', link: '/admin/orders', exact: false },
     { label: 'Recompensas', link: '/admin/loyalty', exact: false },
     { label: 'Configuración', link: '/admin/settings', exact: false },

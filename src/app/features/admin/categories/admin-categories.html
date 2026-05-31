@@ -1,0 +1,60 @@
+<div class="admin-categories">
+  <header class="admin-categories__header">
+    <div>
+      <h1>Categorías</h1>
+      <p>Organiza el catálogo de tu tienda.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="create()">Nueva categoría</button>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error(); as e) {
+    <p class="admin-categories__error">{{ e }}</p>
+  }
+
+  @if (!loading() && items().length === 0) {
+    <p class="admin-categories__empty">No hay categorías todavía.</p>
+  }
+
+  @if (items().length > 0) {
+    <table mat-table [dataSource]="items()" class="admin-categories__table">
+      <ng-container matColumnDef="slug">
+        <th mat-header-cell *matHeaderCellDef>Slug</th>
+        <td mat-cell *matCellDef="let c"><code>{{ c.slug }}</code></td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let c">{{ c.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="sort_order">
+        <th mat-header-cell *matHeaderCellDef>Orden</th>
+        <td mat-cell *matCellDef="let c">{{ c.sort_order }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef>Activa</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-slide-toggle
+            [checked]="c.active"
+            (change)="toggleActive(c, $event.checked)"
+          />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let c">
+          <button mat-button (click)="edit(c)">Editar</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  }
+</div>
